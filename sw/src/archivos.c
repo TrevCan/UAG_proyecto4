@@ -4,186 +4,208 @@
 #include "archivos.h"
 #include "security.h"
 
-int cargar_usuarios(Usuario **usuarios, int *total_usuarios)
-{
-    FILE *arch = fopen(ARCHIVO_USUARIOS, "r");
-    if (arch == NULL)
+static void limpiar_salto(char *linea) {
+    int n = (int)strlen(linea);
+    while (n > 0 && (linea[n - 1] == '\n' || linea[n - 1] == '\r')) {
+        linea[n - 1] = '\0';
+        n--;
+    }
+}
+
+int cargar_usuarios(Usuario **usuarios, int *total_usuarios) {
+    FILE *fp = fopen(ARCHIVO_USUARIOS, "r");
+    if (fp == NULL) {
         return 1;
+    }
 
     char linea[512];
-    while (fgets(linea, sizeof(linea), arch) != NULL && *total_usuarios < MAX_USUARIOS)
-    {
-        linea[strcspn(linea, "\r\n")] = '\0';
-        char *c1 = strtok(linea, ";");
-        char *c2 = strtok(NULL, ";");
-        char *c3 = strtok(NULL, ";");
-        char *c4 = strtok(NULL, ";");
-        char *c5 = strtok(NULL, ";");
-        char *c6 = strtok(NULL, ";");
+    while (fgets(linea, sizeof(linea), fp) != NULL && *total_usuarios < MAX_USUARIOS) {
+        limpiar_salto(linea);
 
-        if (!c1 || !c2 || !c3 || !c4 || !c5 || !c6)
+        char *campos[6];
+        campos[0] = strtok(linea, ";");
+        int valido = (campos[0] != NULL);
+        for (int i = 1; i < 6 && valido; i++) {
+            campos[i] = strtok(NULL, ";");
+            if (campos[i] == NULL) {
+                valido = 0;
+            }
+        }
+        if (!valido) {
             continue;
+        }
 
         Usuario *u = malloc(sizeof(Usuario));
-        if (u == NULL)
+        if (u == NULL) {
             break;
-        u->ID = atoi(c1);
-        u->nombre = copiar_str(c2);
-        u->username = copiar_str(c3);
-        u->password = copiar_str(c4);
-        u->privilegio = atoi(c5);
-        u->num_multas = atoi(c6);
+        }
+        u->ID = atoi(campos[0]);
+        u->nombre = copiar_str(campos[1]);
+        u->username = copiar_str(campos[2]);
+        u->password = copiar_str(campos[3]);
+        u->privilegio = atoi(campos[4]);
+        u->num_multas = atoi(campos[5]);
         u->itemsprestados = 0;
 
         usuarios[*total_usuarios] = u;
         (*total_usuarios)++;
     }
-    fclose(arch);
+
+    fclose(fp);
     return 0;
 }
 
-int guardar_usuarios(Usuario **usuarios, int total_usuarios)
-{
-    FILE *arch = fopen(ARCHIVO_USUARIOS, "w");
-    if (arch == NULL)
+int guardar_usuarios(Usuario **usuarios, int total_usuarios) {
+    FILE *fp = fopen(ARCHIVO_USUARIOS, "w");
+    if (fp == NULL) {
         return 1;
-
-    for (int i = 0; i < total_usuarios; i++)
-    {
-        Usuario *u = usuarios[i];
-        fprintf(arch, "%d;%s;%s;%s;%d;%d\n",
-                u->ID, u->nombre, u->username, u->password, u->privilegio, u->num_multas);
     }
-    fclose(arch);
+
+    for (int i = 0; i < total_usuarios; i++) {
+        fprintf(fp, "%d;%s;%s;%s;%d;%d\n",
+                usuarios[i]->ID,
+                usuarios[i]->nombre,
+                usuarios[i]->username,
+                usuarios[i]->password,
+                usuarios[i]->privilegio,
+                usuarios[i]->num_multas);
+    }
+
+    fclose(fp);
     return 0;
 }
-// XXX: no moverle a los ';' en los archivos txt a mano porque strtok se muere :1
-int cargar_catalogo(Item **catalogo, int *total_items)
-{
-    FILE *arch = fopen(ARCHIVO_CATALOGO, "r");
-    if (arch == NULL)
+
+int cargar_catalogo(Item **catalogo, int *total_items) {
+    FILE *fp = fopen(ARCHIVO_CATALOGO, "r");
+    if (fp == NULL) {
         return 1;
+    }
 
     char linea[512];
-    while (fgets(linea, sizeof(linea), arch) != NULL && *total_items < MAX_EJEMPLARES)
-    {
-        linea[strcspn(linea, "\r\n")] = '\0';
-        char *c1 = strtok(linea, ";");
-        char *c2 = strtok(NULL, ";");
-        char *c3 = strtok(NULL, ";");
-        char *c4 = strtok(NULL, ";");
-        char *c5 = strtok(NULL, ";");
-        char *c6 = strtok(NULL, ";");
-        char *c7 = strtok(NULL, ";");
-        char *c8 = strtok(NULL, ";");
-        char *c9 = strtok(NULL, ";");
-        char *c10 = strtok(NULL, ";");
-        char *c11 = strtok(NULL, ";");
+    while (fgets(linea, sizeof(linea), fp) != NULL && *total_items < MAX_EJEMPLARES) {
+        limpiar_salto(linea);
 
-        if (!c1 || !c2 || !c3 || !c4 || !c5 || !c6 ||
-            !c7 || !c8 || !c9 || !c10 || !c11)
+        char *campos[11];
+        campos[0] = strtok(linea, ";");
+        int valido = (campos[0] != NULL);
+        for (int i = 1; i < 11 && valido; i++) {
+            campos[i] = strtok(NULL, ";");
+            if (campos[i] == NULL) {
+                valido = 0;
+            }
+        }
+        if (!valido) {
             continue;
+        }
 
-        Item *it = malloc(sizeof(Item));
-        if (it == NULL)
+        Item *nuevo = malloc(sizeof(Item));
+        if (nuevo == NULL) {
             break;
-        it->id_item = atoi(c1);
-        it->codigo_ejemplar = copiar_str(c2);
-        it->id_obra = atoi(c3);
-        it->num_copia = atoi(c4);
-        it->titulo = copiar_str(c5);
-        it->autor = copiar_str(c6);
-        it->tema = copiar_str(c7);
-        it->ubicacion = copiar_str(c8);
-        it->tipo = atoi(c9);
-        it->modalidad = atoi(c10);
-        it->estado = atoi(c11);
+        }
+        nuevo->id_item = atoi(campos[0]);
+        nuevo->codigo_ejemplar = copiar_str(campos[1]);
+        nuevo->id_obra = atoi(campos[2]);
+        nuevo->num_copia = atoi(campos[3]);
+        nuevo->titulo = copiar_str(campos[4]);
+        nuevo->autor = copiar_str(campos[5]);
+        nuevo->tema = copiar_str(campos[6]);
+        nuevo->ubicacion = copiar_str(campos[7]);
+        nuevo->tipo = atoi(campos[8]);
+        nuevo->modalidad = atoi(campos[9]);
+        nuevo->estado = atoi(campos[10]);
 
-        catalogo[*total_items] = it;
+        catalogo[*total_items] = nuevo;
         (*total_items)++;
     }
-    fclose(arch);
+
+    fclose(fp);
     return 0;
 }
 
-int guardar_catalogo(Item **catalogo, int total_items)
-{
-    FILE *arch = fopen(ARCHIVO_CATALOGO, "w");
-    if (arch == NULL)
+int guardar_catalogo(Item **catalogo, int total_items) {
+    FILE *fp = fopen(ARCHIVO_CATALOGO, "w");
+    if (fp == NULL) {
         return 1;
+    }
 
-    for (int i = 0; i < total_items; i++)
-    {
+    for (int i = 0; i < total_items; i++) {
         Item *it = catalogo[i];
-        fprintf(arch, "%d;%s;%d;%d;%s;%s;%s;%s;%d;%d;%d\n",
+        fprintf(fp, "%d;%s;%d;%d;%s;%s;%s;%s;%d;%d;%d\n",
                 it->id_item, it->codigo_ejemplar, it->id_obra, it->num_copia,
                 it->titulo, it->autor, it->tema, it->ubicacion,
                 it->tipo, it->modalidad, it->estado);
     }
-    fclose(arch);
+
+    fclose(fp);
     return 0;
 }
 
-int cargar_prestamos(Prestamo **prestamos, int *total_prestamos)
-{
-    FILE *arch = fopen(ARCHIVO_PRESTAMOS, "r");
-    if (arch == NULL)
+int cargar_prestamos(Prestamo **prestamos, int *total_prestamos) {
+    FILE *fp = fopen(ARCHIVO_PRESTAMOS, "r");
+    if (fp == NULL) {
         return 1;
+    }
 
     char linea[512];
-    while (fgets(linea, sizeof(linea), arch) != NULL && *total_prestamos < MAX_PRESTAMOS)
-    {
-        linea[strcspn(linea, "\r\n")] = '\0';
-        char *c1 = strtok(linea, ";");
-        char *c2 = strtok(NULL, ";");
-        char *c3 = strtok(NULL, ";");
-        char *c4 = strtok(NULL, ";");
-        char *c5 = strtok(NULL, ";");
-        char *c6 = strtok(NULL, ";");
-        char *c7 = strtok(NULL, ";");
+    while (fgets(linea, sizeof(linea), fp) != NULL && *total_prestamos < MAX_PRESTAMOS) {
+        limpiar_salto(linea);
 
-        if (!c1 || !c2 || !c3 || !c4 || !c5 || !c6 || !c7)
+        char *campos[7];
+        campos[0] = strtok(linea, ";");
+        int valido = (campos[0] != NULL);
+        for (int i = 1; i < 7 && valido; i++) {
+            campos[i] = strtok(NULL, ";");
+            if (campos[i] == NULL) {
+                valido = 0;
+            }
+        }
+        if (!valido) {
             continue;
+        }
 
         Prestamo *p = malloc(sizeof(Prestamo));
-        if (p == NULL)
+        if (p == NULL) {
             break;
-        p->id_prestamo = atoi(c1);
-        p->id_ejemplar = atoi(c2);
-        p->id_usuario = atoi(c3);
-        p->fecha_salida = copiar_str(c4);
-        p->fecha_limite = copiar_str(c5);
-        p->fecha_devolucion = copiar_str(c6);
-        p->activo = atoi(c7);
+        }
+        p->id_prestamo = atoi(campos[0]);
+        p->id_ejemplar = atoi(campos[1]);
+        p->id_usuario = atoi(campos[2]);
+        p->fecha_salida = copiar_str(campos[3]);
+        p->fecha_limite = copiar_str(campos[4]);
+        p->fecha_devolucion = copiar_str(campos[5]);
+        p->activo = atoi(campos[6]);
 
         prestamos[*total_prestamos] = p;
         (*total_prestamos)++;
     }
-    fclose(arch);
+
+    fclose(fp);
     return 0;
 }
-// printf("debug usuarios cargados: %d\n", *total_usuarios);
-int guardar_prestamos(Prestamo **prestamos, int total_prestamos)
-{
-    FILE *arch = fopen(ARCHIVO_PRESTAMOS, "w");
-    if (arch == NULL)
-        return 1;
 
-    for (int i = 0; i < total_prestamos; i++)
-    {
+int guardar_prestamos(Prestamo **prestamos, int total_prestamos) {
+    FILE *fp = fopen(ARCHIVO_PRESTAMOS, "w");
+    if (fp == NULL) {
+        return 1;
+    }
+
+    for (int i = 0; i < total_prestamos; i++) {
         Prestamo *p = prestamos[i];
-        fprintf(arch, "%d;%d;%d;%s;%s;%s;%d\n",
+        fprintf(fp, "%d;%d;%d;%s;%s;%s;%d\n",
                 p->id_prestamo, p->id_ejemplar, p->id_usuario,
                 p->fecha_salida, p->fecha_limite, p->fecha_devolucion, p->activo);
     }
-    fclose(arch);
+
+    fclose(fp);
     return 0;
 }
 
-Usuario *user_default(int id, const char *nom, const char *user,
-                      const char *pass, int priv)
-{
+static Usuario *crear_usuario_inicial(int id, const char *nom, const char *user,
+                                      const char *pass, int priv) {
     Usuario *u = malloc(sizeof(Usuario));
+    if (u == NULL) {
+        return NULL;
+    }
     u->ID = id;
     u->nombre = copiar_str(nom);
     u->username = copiar_str(user);
@@ -194,11 +216,13 @@ Usuario *user_default(int id, const char *nom, const char *user,
     return u;
 }
 
-Item *item_default(int id, const char *cod, int obra, int cop,
-                   const char *tit, const char *aut, const char *tem,
-                   const char *ubi, int tip, int mod, int est)
-{
+static Item *crear_item_inicial(int id, const char *cod, int obra, int cop,
+                                const char *tit, const char *aut, const char *tem,
+                                const char *ubi, int tip, int mod, int est) {
     Item *it = malloc(sizeof(Item));
+    if (it == NULL) {
+        return NULL;
+    }
     it->id_item = id;
     it->codigo_ejemplar = copiar_str(cod);
     it->id_obra = obra;
@@ -213,59 +237,53 @@ Item *item_default(int id, const char *cod, int obra, int cop,
     return it;
 }
 
-// Carga los txt; si no existen, mete datos de ejemplo
-// NOTE: si borras los .txt el programa vuelve a crear los datos de prueba solo
+// Si no existen los archivos .txt se crean datos iniciales de prueba
 void iniciar_datos(Usuario **usuarios, int *total_usuarios,
                    Item **catalogo, int *total_items,
-                   Prestamo **prestamos, int *total_prestamos)
-{
-    int falta_u = cargar_usuarios(usuarios, total_usuarios);
-    int falta_c = cargar_catalogo(catalogo, total_items);
-    int falta_p = cargar_prestamos(prestamos, total_prestamos);
+                   Prestamo **prestamos, int *total_prestamos) {
+    int err_u = cargar_usuarios(usuarios, total_usuarios);
+    int err_c = cargar_catalogo(catalogo, total_items);
+    int err_p = cargar_prestamos(prestamos, total_prestamos);
 
-    if (falta_u != 0 && *total_usuarios == 0)
-    {
-        usuarios[(*total_usuarios)++] = user_default(1001, "Administrador General", "admin", "admin123", 2);
-        usuarios[(*total_usuarios)++] = user_default(1002, "Mario Monte", "biblio", "biblio123", 1);
-        usuarios[(*total_usuarios)++] = user_default(231107, "Fulanito Hernandez", "alumno", "alumno123", 0);
+    if (err_u != 0 && *total_usuarios == 0) {
+        usuarios[(*total_usuarios)++] = crear_usuario_inicial(1001, "Admin Biblioteca", "admin", "admin123", 2);
+        usuarios[(*total_usuarios)++] = crear_usuario_inicial(1002, "Mario Monte", "biblio", "biblio123", 1);
+        usuarios[(*total_usuarios)++] = crear_usuario_inicial(231107, "Fulanito Hernandez", "alumno", "alumno123", 0);
         guardar_usuarios(usuarios, *total_usuarios);
     }
 
-    if (falta_c != 0 && *total_items == 0)
-    {
-        catalogo[(*total_items)++] = item_default(1, "LIB-001-C1", 1, 1, "Algebra Lineal", "Fabricio Gomez", "Matematicas", "Pasillo A", 1, 1, 1);
-        catalogo[(*total_items)++] = item_default(2, "LIB-001-C2", 1, 2, "Algebra Lineal", "Fabricio Gomez", "Matematicas", "Pasillo A", 1, 1, 0);
-        catalogo[(*total_items)++] = item_default(3, "REV-002-C1", 2, 1, "Revista IEEE Software", "Varios Autores", "Ingenieria", "Pasillo B", 2, 1, 1);
-        catalogo[(*total_items)++] = item_default(4, "TES-003-C1", 3, 1, "Tesis Redes Neuronales", "Ana Lopez", "Inteligencia Artificial", "Sala de Consulta", 3, 0, 1);
+    if (err_c != 0 && *total_items == 0) {
+        catalogo[(*total_items)++] = crear_item_inicial(1, "LIB-001-C1", 1, 1, "Algebra Lineal", "Fabricio Gomez", "Matematicas", "Pasillo A", 1, 1, 1);
+        catalogo[(*total_items)++] = crear_item_inicial(2, "LIB-001-C2", 1, 2, "Algebra Lineal", "Fabricio Gomez", "Matematicas", "Pasillo A", 1, 1, 0);
+        catalogo[(*total_items)++] = crear_item_inicial(3, "REV-002-C1", 2, 1, "Revista Ciencias Hoy", "Varios Autores", "Ingenieria", "Pasillo B", 2, 1, 1);
+        catalogo[(*total_items)++] = crear_item_inicial(4, "TES-003-C1", 3, 1, "Tesis Sistemas Embebidos", "Carlos Mendoza", "Electronica", "Sala de Consulta", 3, 0, 1);
         guardar_catalogo(catalogo, *total_items);
     }
 
-    if (falta_p != 0 && falta_c != 0 && *total_prestamos == 0)
-    {
+    if (err_p != 0 && err_c != 0 && *total_prestamos == 0) {
         Prestamo *p = malloc(sizeof(Prestamo));
-        p->id_prestamo = 101;
-        p->id_ejemplar = 2;
-        p->id_usuario = 231107;
-        p->fecha_salida = copiar_str("2026-10-01");
-        p->fecha_limite = copiar_str("2026-10-08");
-        p->fecha_devolucion = copiar_str("PENDIENTE");
-        p->activo = 1;
-        prestamos[(*total_prestamos)++] = p;
-        guardar_prestamos(prestamos, *total_prestamos);
+        if (p != NULL) {
+            p->id_prestamo = 101;
+            p->id_ejemplar = 2;
+            p->id_usuario = 231107;
+            p->fecha_salida = copiar_str("2026-10-01");
+            p->fecha_limite = copiar_str("2026-10-08");
+            p->fecha_devolucion = copiar_str("PENDIENTE");
+            p->activo = 1;
+            prestamos[(*total_prestamos)++] = p;
+            guardar_prestamos(prestamos, *total_prestamos);
+        }
     }
 
-    // Actualiza el conteo de prestamos activos en cada usuario
-    for (int i = 0; i < *total_usuarios; i++)
-    {
+    for (int i = 0; i < *total_usuarios; i++) {
         usuarios[i]->itemsprestados = 0;
     }
-    for (int i = 0; i < *total_prestamos; i++)
-    {
-        if (prestamos[i]->activo == 1)
-        {
+    for (int i = 0; i < *total_prestamos; i++) {
+        if (prestamos[i]->activo == 1) {
             Usuario *u = buscar_user_id(usuarios, *total_usuarios, prestamos[i]->id_usuario);
-            if (u != NULL)
+            if (u != NULL) {
                 u->itemsprestados++;
+            }
         }
     }
 }
