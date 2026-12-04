@@ -4,70 +4,58 @@
 #include "security.h"
 #include "menu.h"
 
-// Convierte la contrasena a un numero hash para no guardarla tal cual
-// NOTE: algoritmo djb2, lo saque de internet para no guardar contras en texto plano
-char *hash_pass(const char *pass)
-{
-    unsigned long h = 5381;
-    int i = 0;
-    while (pass[i] != '\0')
-    {
-        h = ((h << 5) + h) + (unsigned char)pass[i];
-        i++;
+// Hash sencillo para no guardar contrasenas en texto plano
+char *hash_pass(const char *pass) {
+    unsigned long valor = 7;
+    for (int i = 0; pass[i] != '\0'; i++) {
+        int c = pass[i];
+        if (c < 0) {
+            c += 256;
+        }
+        valor = valor * 31 + (unsigned long)c;
     }
-    char temp[32];
-    sprintf(temp, "%lu", h);
-    return copiar_str(temp);
+
+    char salida[32];
+    sprintf(salida, "%lu", valor);
+    return copiar_str(salida);
 }
 
-// Regresa 0 si entra bien, 1 si fallo
-int login(Usuario *u)
-{
-    if (u == NULL)
+int login(Usuario *u) {
+    if (u == NULL) {
         return 1;
-
-    Credenciales c;
-    c.username = u->username;
-    c.estado_autenticacion = 0;
-    // TODO(Fausto): ocultar la contrasena con asteriscos al escribir (si sobra tiempo)
-    printf("Contrasena: ");
-    c.password = leer_linea();
-
-    char *pass_hash = hash_pass(c.password);
-    if (strcmp(pass_hash, u->password) == 0)
-    {
-        c.estado_autenticacion = 1;
     }
 
-    free(pass_hash);
-    free(c.password);
+    Credenciales cred;
+    cred.username = u->username;
+    cred.estado_autenticacion = 0;
 
-    if (c.estado_autenticacion == 1)
-    {
+    printf("Contrasena: ");
+    cred.password = leer_linea();
+
+    char *hash_ingresado = hash_pass(cred.password);
+    if (strcmp(hash_ingresado, u->password) == 0) {
+        cred.estado_autenticacion = 1;
+    }
+
+    free(hash_ingresado);
+    free(cred.password);
+
+    if (cred.estado_autenticacion == 1) {
         return 0;
     }
 
-    printf("Datos incorrectos.\n");
+    printf("Contrasena incorrecta.\n");
     return 1;
 }
 
-int es_estudiante(Usuario u)
-{
-    if (u.privilegio == 0)
-        return 1;
-    return 0;
+int es_estudiante(Usuario u) {
+    return u.privilegio == 0;
 }
 
-int es_bibliotecario(Usuario u)
-{
-    if (u.privilegio == 1)
-        return 1;
-    return 0;
+int es_bibliotecario(Usuario u) {
+    return u.privilegio == 1;
 }
 
-int es_administrador(Usuario u)
-{
-    if (u.privilegio == 2)
-        return 1;
-    return 0;
+int es_administrador(Usuario u) {
+    return u.privilegio == 2;
 }

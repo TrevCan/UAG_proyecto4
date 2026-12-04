@@ -5,81 +5,66 @@
 #include "security.h"
 #include "menu.h"
 
-// Reserva memoria y copia un string
-// NOTE: hecha a mano porque strdup no jala en Windows por alguna razon que desconozco y que no pienso saber
-char *copiar_str(const char *texto)
-{
-    if (texto == NULL)
+char *copiar_str(const char *texto) {
+    if (texto == NULL) {
         return NULL;
-    char *copia = malloc(strlen(texto) + 1);
-    if (copia != NULL)
-    {
-        strcpy(copia, texto);
     }
-    return copia;
+    int largo = (int)strlen(texto);
+    char *nueva = malloc(largo + 1);
+    if (nueva != NULL) {
+        strcpy(nueva, texto);
+    }
+    return nueva;
 }
 
-Usuario *buscar_user_id(Usuario **lista, int total, int id)
-{
-    for (int i = 0; i < total; i++)
-    {
-        if (lista[i]->ID == id)
-        {
+Usuario *buscar_user_id(Usuario **lista, int total, int id) {
+    for (int i = 0; i < total; i++) {
+        if (lista[i]->ID == id) {
             return lista[i];
         }
     }
     return NULL;
 }
 
-Usuario *buscar_user_nom(Usuario **lista, int total, const char *user)
-{
-    for (int i = 0; i < total; i++)
-    {
-        if (strcmp(lista[i]->username, user) == 0)
-        {
+Usuario *buscar_user_nom(Usuario **lista, int total, const char *user) {
+    for (int i = 0; i < total; i++) {
+        if (strcmp(lista[i]->username, user) == 0) {
             return lista[i];
         }
     }
     return NULL;
 }
 
-Usuario *registrar_usuario(Usuario **lista, int *total)
-{
-    if (*total >= MAX_USUARIOS)
-    {
-        printf("Ya se llego al limite de usuarios.\n");
+Usuario *registrar_usuario(Usuario **lista, int *total) {
+    if (*total >= MAX_USUARIOS) {
+        printf("Ya se alcanzo el limite de usuarios.\n");
         return NULL;
     }
 
     Usuario *nuevo = malloc(sizeof(Usuario));
-    if (nuevo == NULL)
+    if (nuevo == NULL) {
+        printf("No se pudo asignar memoria.\n");
         return NULL;
+    }
 
-    // Genera un ID mayor al ultimo que existe
-    int ultimo_id = 1000;
-    for (int i = 0; i < *total; i++)
-    {
-        if (lista[i]->ID > ultimo_id)
-        {
-            ultimo_id = lista[i]->ID;
+    int mayor_id = 1000;
+    for (int i = 0; i < *total; i++) {
+        if (lista[i]->ID > mayor_id) {
+            mayor_id = lista[i]->ID;
         }
     }
-    nuevo->ID = ultimo_id + 1;
+    nuevo->ID = mayor_id + 1;
 
     printf("Nombre completo (sin numeros): ");
     nuevo->nombre = leer_string();
 
-    while (1)
-    {
-        printf("Usuario (username): ");
+    while (1) {
+        printf("Nombre de usuario: ");
         char *aux = leer_linea();
-        if (buscar_user_nom(lista, *total, aux) != NULL)
-        {
-            printf("Ese usuario ya existe, pon otro.\n");
+        if (buscar_user_nom(lista, *total, aux) != NULL) {
+            printf("Ese usuario ya esta registrado, intenta con otro.\n");
             free(aux);
-        }
-        else
-        {
+        } else {
             nuevo->username = aux;
             break;
         }
@@ -98,43 +83,37 @@ Usuario *registrar_usuario(Usuario **lista, int *total)
     lista[*total] = nuevo;
     (*total)++;
 
-    printf("Usuario guardado. ID asignado: %d\n", nuevo->ID);
+    printf("Usuario registrado con exito. ID asignado: %d\n", nuevo->ID);
     return nuevo;
 }
 
-// Elimina un usuario con free() solo si no debe libros ni multas
-int eliminar_usuario(Usuario **lista, int *total, int id)
-{
-    int pos = -1;
-    for (int i = 0; i < *total; i++)
-    {
-        if (lista[i]->ID == id)
-        {
-            pos = i;
+int eliminar_usuario(Usuario **lista, int *total, int id) {
+    int indice = -1;
+    for (int i = 0; i < *total; i++) {
+        if (lista[i]->ID == id) {
+            indice = i;
             break;
         }
     }
 
-    if (pos == -1)
-    {
-        printf("No se encontro el usuario %d.\n", id);
+    if (indice == -1) {
+        printf("No se encontro ningun usuario con el ID %d.\n", id);
         return 1;
     }
 
-    if (lista[pos]->itemsprestados > 0 || lista[pos]->num_multas > 0)
-    {
-        printf("No se puede eliminar, tiene %d prestamo(s) y %d multa(s).\n",
-               lista[pos]->itemsprestados, lista[pos]->num_multas);
+    if (lista[indice]->itemsprestados > 0 || lista[indice]->num_multas > 0) {
+        printf("No se puede eliminar: tiene %d prestamo(s) activo(s) y %d multa(s).\n",
+               lista[indice]->itemsprestados, lista[indice]->num_multas);
         return 1;
     }
 
-    free(lista[pos]->nombre);
-    free(lista[pos]->username);
-    free(lista[pos]->password);
-    free(lista[pos]);
+    free(lista[indice]->nombre);
+    free(lista[indice]->username);
+    free(lista[indice]->password);
+    free(lista[indice]);
 
-    for (int i = pos; i < *total - 1; i++)
-    {
+    // Recorrer el arreglo para no dejar huecos
+    for (int i = indice; i < *total - 1; i++) {
         lista[i] = lista[i + 1];
     }
     (*total)--;
@@ -143,27 +122,27 @@ int eliminar_usuario(Usuario **lista, int *total, int id)
     return 0;
 }
 
-void ver_usuarios(Usuario **lista, int total)
-{
-    const char *roles[] = {"Estudiante", "Bibliotecario", "Admin"};
+void ver_usuarios(Usuario **lista, int total) {
     printf("\n--- Usuarios registrados (%d) ---\n", total);
-    for (int i = 0; i < total; i++)
-    {
-        Usuario *u = lista[i];
+    for (int i = 0; i < total; i++) {
+        Usuario *actual = lista[i];
         const char *rol = "Desconocido";
-        if (u->privilegio >= 0 && u->privilegio <= 2)
-        {
-            rol = roles[u->privilegio];
+        if (actual->privilegio == 0) {
+            rol = "Estudiante";
+        } else if (actual->privilegio == 1) {
+            rol = "Bibliotecario";
+        } else if (actual->privilegio == 2) {
+            rol = "Admin";
         }
+
         printf("ID: %d | %s (%s) | %s | Prestamos: %d | Multas: %d\n",
-               u->ID, u->nombre, u->username, rol, u->itemsprestados, u->num_multas);
+               actual->ID, actual->nombre, actual->username, rol,
+               actual->itemsprestados, actual->num_multas);
     }
 }
 
-void limpiar_usuarios(Usuario **lista, int total)
-{
-    for (int i = 0; i < total; i++)
-    {
+void limpiar_usuarios(Usuario **lista, int total) {
+    for (int i = 0; i < total; i++) {
         free(lista[i]->nombre);
         free(lista[i]->username);
         free(lista[i]->password);
