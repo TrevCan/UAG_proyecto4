@@ -1,7 +1,17 @@
-.PHONY = run
+CC = gcc
+CFLAGS = -Wall -Wextra -Iinclude
+SRC = src/main.c src/users.c src/security.c src/catalogo.c src/prestamos.c src/reportes.c src/archivos.c src/interfaz.c
+TARGET = biblioteca
 
-run: main
-	./main
+.PHONY: all run clean
 
-main: src/main.c 
-	gcc -o main -lm -lncurses -lpanel -lmenu -lform $^
+all: $(TARGET)
+
+$(TARGET): $(SRC)
+	$(CC) $(CFLAGS) -o $(TARGET) $(SRC)
+
+run: $(TARGET)
+	./$(TARGET)
+
+clean:
+	rm -f $(TARGET) $(TARGET).exe

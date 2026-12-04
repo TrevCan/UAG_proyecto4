@@ -1,58 +1,46 @@
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
-#include <ncurses.h>
-#include <panel.h>
+#include "users.h"
+#include "inventory.h"
+#include "menu.h"
+#include "archivos.h"
 
-int main(int argn, char **argv){
-  initscr();
-  noecho();
-  cbreak();
-  curs_set(0); //hides the cursor
-  keypad(stdscr, TRUE);
+int main(void)
+{
+  Usuario **usuarios = calloc(MAX_USUARIOS, sizeof(Usuario *));
+  Item **catalogo = calloc(MAX_EJEMPLARES, sizeof(Item *));
+  Prestamo **prestamos = calloc(MAX_PRESTAMOS, sizeof(Prestamo *));
 
-  int ymax, xmax;
-  getmaxyx(stdscr, ymax, xmax);
-
-  const char *message = "Hello, World! HOLaf.";
-  int message_len = strlen(message);
-  int y = ymax / 2;
-  int x = (xmax - message_len) / 2;
-
-  int ch;
-
-  for(;;){
-    mvprintw(y, x, message);
-    ch = getch();
-
-    if(ch == 'q'){
-      break;
-    }
-
-    mvprintw(y, x, "                    ");
-    switch(ch){
-      case KEY_UP:
-        y--;
-        break;
-      case KEY_DOWN:
-        y++;
-        break;
-      case KEY_LEFT:
-        x--;
-        break;
-      case KEY_RIGHT:
-        x++;
-        break;
-      default:
-
-    }
-    if (y < 0 ) y = 0;
-    if (y >= ymax) y = ymax - 1;
-    if (x < 0 ) x = 0;
-    if (x + message_len >= xmax) x = xmax - message_len;
+  if (usuarios == NULL || catalogo == NULL || prestamos == NULL)
+  {
+    printf("Error: no hay suficiente memoria.\n");
+    return 1;
   }
 
-  endwin();
+  int total_usuarios = 0;
+  int total_items = 0;
+  int total_prestamos = 0;
 
+  iniciar_datos(usuarios, &total_usuarios,
+                catalogo, &total_items,
+                prestamos, &total_prestamos);
+
+  correr_sistema(usuarios, &total_usuarios,
+                 catalogo, &total_items,
+                 prestamos, &total_prestamos);
+
+  guardar_usuarios(usuarios, total_usuarios);
+  guardar_catalogo(catalogo, total_items);
+  guardar_prestamos(prestamos, total_prestamos);
+
+  limpiar_usuarios(usuarios, total_usuarios);
+  limpiar_catalogo(catalogo, total_items);
+  limpiar_prestamos(prestamos, total_prestamos);
+
+  free(usuarios);
+  free(catalogo);
+  free(prestamos);
+
+  printf("Saliendo del sistema...\n");
   return 0;
 }
