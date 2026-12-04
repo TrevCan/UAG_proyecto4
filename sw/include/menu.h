@@ -5,8 +5,7 @@
 #include "users.h"
 #include "inventory.h"
 
-typedef struct OpcionMenu
-{
+typedef struct OpcionMenu {
     int numero_opcion;
     char *texto_mostrar;
 } OpcionMenu;

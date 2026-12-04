@@ -3,11 +3,10 @@
 
 #include "users.h"
 
-typedef struct Credenciales
-{
+typedef struct Credenciales {
     char *username;
     char *password;
-    int estado_autenticacion; // 0 = Error, 1 = Acceso permitido
+    int estado_autenticacion; // 0 = error, 1 = acceso permitido
 } Credenciales;
 
 char *hash_pass(const char *pass);

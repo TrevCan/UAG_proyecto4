@@ -5,13 +5,11 @@
 
 #define MAX_USUARIOS 50
 
-typedef struct Usuario
-{
-
+typedef struct Usuario {
     int ID;
     char *nombre;
     char *username;
-    char *password; // Guardada con hash
+    char *password;
     int privilegio; // 0 = Estudiante, 1 = Bibliotecario, 2 = Admin
     int num_multas;
     int itemsprestados;
