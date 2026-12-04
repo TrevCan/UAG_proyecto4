@@ -3,3 +3,6 @@
 3;REV-002-C1;2;1;Revista Ciencias Hoy;Varios Autores;Ingenieria;Pasillo B;2;1;1
 4;TES-003-C1;3;1;Tesis Sistemas Embebidos;Carlos Mendoza;Electronica;Sala de Consulta;3;0;1
 5;LIB-004-C1;4;1;Noches blancas;Fiodor Dostoyevski;Novela corta;Pasillo D;1;1;1
+6;LIB-005-C1;5;1;La noche estrellada;Jimmy Liao;Cuento;Pasillo F;1;1;1
+7;LIB-005-C2;5;2;La noche estrellada;Jimmy Liao;Cuento;Pasillo F;1;1;1
+8;LIB-005-C3;5;3;La noche estrellada;Jimmy Liao;Cuento;Pasillo F;1;1;1
