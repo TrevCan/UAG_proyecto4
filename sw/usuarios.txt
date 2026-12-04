@@ -1,3 +1,3 @@
-1001;Admin Biblioteca;admin;3558526346;2;0
-1002;Mario Monte;biblio;167306996;1;0
-231107;Fulanito Hernandez;alumno;2624172679;0;0
+1001;Admin Biblioteca;admin;8730932071818;2;0
+1002;Mario Monte;biblio;271639668909812;1;0
+231107;Fulanito Hernandez;alumno;270886211531399;0;0
